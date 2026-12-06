@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, Circle, Car } from 'lucide-react';
+import { CheckCircle2, Circle, Car, Search } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { CedulaScannerForm } from '@/components/CedulaScannerForm';
 
@@ -26,6 +26,13 @@ export function DirigentePanelClient({
 }) {
   const router = useRouter();
   const [votantes, setVotantes] = useState(initialVotantes);
+  const [query, setQuery] = useState('');
+
+  const filtered = votantes.filter((v) => {
+    if (!query.trim()) return true;
+    const q = query.toLowerCase();
+    return v.nombre_completo.toLowerCase().includes(q) || v.cedula.toLowerCase().includes(q);
+  });
 
   async function toggleYaVoto(v: VotanteRow) {
     const next = !v.ya_voto;
@@ -56,10 +63,21 @@ export function DirigentePanelClient({
 
       <CedulaScannerForm onRegistered={() => router.refresh()} />
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <h3 className="text-base font-bold mb-3">Tus Votantes Registrados ({votantes.length})</h3>
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 className="text-base font-bold">Tus Votantes Registrados ({votantes.length})</h3>
+          <div className="relative">
+            <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar nombre o cédula..."
+              className="w-full sm:w-56 rounded-xl bg-slate-950 border border-slate-700 pl-8 pr-3 py-1.5 text-xs"
+            />
+          </div>
+        </div>
         <div className="divide-y divide-slate-800">
-          {votantes.map((v) => (
+          {filtered.map((v) => (
             <div key={v.id} className="py-3 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{v.nombre_completo}</p>

@@ -15,6 +15,7 @@ import {
   Car,
   FileCheck2,
   Globe,
+  MessageCircle,
 } from 'lucide-react';
 import { CedulaScannerForm } from '@/components/CedulaScannerForm';
 
@@ -28,6 +29,7 @@ export function AlcaldesaManagementPanel({
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [lastEventUrl, setLastEventUrl] = useState<string | null>(null);
+  const [lastCreatedWaUrl, setLastCreatedWaUrl] = useState<string | null>(null);
 
   // Form Usuario
   const [uName, setUName] = useState('');
@@ -71,6 +73,14 @@ export function AlcaldesaManagementPanel({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Error creando usuario');
+      const waText = encodeURIComponent(
+        `Hola ${uName}, ya tienes acceso a la plataforma PRM:\nEnlace: ${window.location.origin}/login\nCédula: ${uCedula}\nPIN: ${uPin}`
+      );
+      const digits = uPhone.replace(/\D/g, '');
+      const waPrefix = digits.length === 10 ? `1${digits}` : digits;
+      setLastCreatedWaUrl(
+        waPrefix ? `https://wa.me/${waPrefix}?text=${waText}` : `https://wa.me/?text=${waText}`
+      );
       setMsg(`Usuario ${uName} (${uRole}) creado exitosamente.`);
       setUName('');
       setUCedula('');
@@ -226,6 +236,16 @@ export function AlcaldesaManagementPanel({
           <span className="flex items-center gap-1.5">
             <CheckCircle2 className="h-4 w-4 shrink-0" /> {msg}
           </span>
+          {lastCreatedWaUrl && (
+            <a
+              href={lastCreatedWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-semibold shrink-0"
+            >
+              <MessageCircle className="h-3.5 w-3.5" /> Enviar por WhatsApp
+            </a>
+          )}
           {lastEventUrl && (
             <button
               type="button"
