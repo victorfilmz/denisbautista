@@ -12,7 +12,6 @@ import {
   Copy,
   Camera,
   PhoneCall,
-  Car,
   FileCheck2,
   Globe,
   MessageCircle,
@@ -160,18 +159,12 @@ export function AlcaldesaManagementPanel({
   return (
     <div className="space-y-4">
       {/* Accesos rápidos a módulos operativos */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <Link
           href="/call-center"
           className="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 text-xs font-semibold flex items-center gap-2 text-sky-300"
         >
           <PhoneCall className="h-4 w-4 shrink-0" /> Call Center (10%)
-        </Link>
-        <Link
-          href="/chofer"
-          className="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 text-xs font-semibold flex items-center gap-2 text-amber-300"
-        >
-          <Car className="h-4 w-4 shrink-0" /> Rutas Choferes
         </Link>
         <Link
           href="/delegado"
@@ -283,7 +276,6 @@ export function AlcaldesaManagementPanel({
             <option value="coordinador">Coordinador de Zona</option>
             <option value="dirigente">Dirigente / Multiplicador</option>
             <option value="call_center">Operador Call Center</option>
-            <option value="chofer">Chofer Día D</option>
             <option value="delegado">Delegado de Mesa</option>
           </select>
           {(uRole === 'dirigente' || uRole === 'coordinador') && regidores.length > 0 && (
