@@ -295,21 +295,13 @@ function LoginForm() {
         <p className="mt-6 text-center text-[11px] text-slate-500">
           Sin registro público · Toda actividad queda auditada por nivel de seguridad.
         </p>
-        <div className="mt-4 pt-4 border-t border-slate-800 text-center space-y-2">
+        <div className="mt-4 pt-4 border-t border-slate-800 text-center">
           <a
             href="/candidatos"
             className="block text-xs text-sky-300 hover:text-white font-semibold underline underline-offset-4"
           >
             ¿Eres simpatizante? Conoce nuestra boleta PRM y propuestas →
           </a>
-          {process.env.NEXT_PUBLIC_ENABLE_DEMO === 'true' && (
-            <a
-              href="/demo"
-              className="inline-block text-xs bg-white/10 hover:bg-white/20 text-white border border-sky-400/30 px-3.5 py-2 rounded-xl font-semibold"
-            >
-              Probar Simulación Completa (1,500 Votantes · PC y Móvil)
-            </a>
-          )}
         </div>
       </div>
     </div>
