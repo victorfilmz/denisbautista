@@ -22,7 +22,8 @@ export default async function AlcaldesaPage() {
       ),
     supabase
       .from('registros_dirigentes')
-      .select('dirigente_id, regidor_id, es_duplicado, votante_id'),
+      .select('dirigente_id, regidor_id, es_duplicado, votante_id, lat, lng, created_at')
+      .order('created_at', { ascending: false }),
     supabase
       .from('profiles')
       .select('id, full_name, role, meta_votantes, is_active, regidor_id')
@@ -115,6 +116,24 @@ export default async function AlcaldesaPage() {
     };
   });
 
+  const profileNameMap = new Map((perfiles ?? []).map((p) => [p.id, p.full_name]));
+  profileNameMap.set(profile.id, profile.full_name);
+  const votanteNameMap = new Map(listaVotantes.map((v) => [v.id, v.nombre_completo]));
+
+  const gpsLogs = listaRegistros
+    .filter((r) => typeof r.lat === 'number' && typeof r.lng === 'number')
+    .slice(0, 15)
+    .map((r) => ({
+      dirigente: profileNameMap.get(r.dirigente_id) ?? 'Dirigente',
+      votante: votanteNameMap.get(r.votante_id) ?? 'Simpatizante',
+      lat: r.lat as number,
+      lng: r.lng as number,
+      fecha: r.created_at,
+    }));
+
+  const mapCenterLat = gpsLogs[0]?.lat ?? 18.4508;
+  const mapCenterLng = gpsLogs[0]?.lng ?? -69.6736;
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <DashboardHeader fullName={profile.full_name} role={profile.role} />
@@ -146,7 +165,25 @@ export default async function AlcaldesaPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {estructuraRegidores.map((reg) => {
                 const pct = Math.min(100, Math.round((reg.votosRama / Math.max(1, reg.meta)) * 100));
-                return (
+                const profileNameMap = new Map((perfiles ?? []).map((p) => [p.id, p.full_name]));
+  profileNameMap.set(profile.id, profile.full_name);
+  const votanteNameMap = new Map(listaVotantes.map((v) => [v.id, v.nombre_completo]));
+
+  const gpsLogs = listaRegistros
+    .filter((r) => typeof r.lat === 'number' && typeof r.lng === 'number')
+    .slice(0, 15)
+    .map((r) => ({
+      dirigente: profileNameMap.get(r.dirigente_id) ?? 'Dirigente',
+      votante: votanteNameMap.get(r.votante_id) ?? 'Simpatizante',
+      lat: r.lat as number,
+      lng: r.lng as number,
+      fecha: r.created_at,
+    }));
+
+  const mapCenterLat = gpsLogs[0]?.lat ?? 18.4508;
+  const mapCenterLng = gpsLogs[0]?.lng ?? -69.6736;
+
+  return (
                   <div
                     key={reg.id}
                     className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3"
@@ -189,6 +226,62 @@ export default async function AlcaldesaPage() {
           ) : (
             <p className="text-sm text-slate-500">
               Crea tu primer Candidato a Regidor abajo en «Crear Equipo» para ver su estructura aquí.
+            </p>
+          )}
+        </section>
+
+        {/* Auditoría GPS de Captura en Campo */}
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold">
+                Auditoría GPS de Captura en Campo (Distrito Municipal La Caleta)
+              </h2>
+              <p className="text-xs text-slate-400">
+                Ubicación real donde cada dirigente escaneó la cédula ({gpsLogs.length} registro(s) recientes con GPS).
+              </p>
+            </div>
+            <a
+              href={`https://www.google.com/maps?q=${mapCenterLat},${mapCenterLng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs bg-[#0052A5] hover:bg-[#0066CC] text-white px-3 py-1.5 rounded-lg font-semibold"
+            >
+              Abrir en Google Maps →
+            </a>
+          </div>
+
+          <div className="rounded-xl overflow-hidden border border-slate-800 h-60 bg-slate-950">
+            <iframe
+              title="Mapa GPS La Caleta"
+              className="w-full h-full border-0"
+              loading="lazy"
+              src={`https://www.openstreetmap.org/export/embed.html?bbox=${mapCenterLng - 0.025}%2C${mapCenterLat - 0.015}%2C${mapCenterLng + 0.025}%2C${mapCenterLat + 0.015}&layer=mapnik&marker=${mapCenterLat}%2C${mapCenterLng}`}
+            />
+          </div>
+
+          {gpsLogs.length > 0 ? (
+            <div className="divide-y divide-slate-800 text-xs">
+              {gpsLogs.map((g, i) => (
+                <div key={i} className="py-2 flex items-center justify-between gap-2">
+                  <div>
+                    <span className="font-semibold text-white">{g.votante}</span>
+                    <span className="text-slate-400"> · registrado por {g.dirigente}</span>
+                  </div>
+                  <a
+                    href={`https://www.google.com/maps?q=${g.lat},${g.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-400 hover:underline font-mono shrink-0"
+                  >
+                    {g.lat.toFixed(4)}, {g.lng.toFixed(4)} ↗
+                  </a>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-slate-500">
+              Aún no hay registros con coordenadas GPS. Al escanear desde un celular con ubicación activa aparecerán aquí automáticamente.
             </p>
           )}
         </section>

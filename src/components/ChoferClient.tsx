@@ -51,6 +51,16 @@ export function ChoferClient({ initialRuta }: { initialRuta: RutaVotante[] }) {
                   <MapPin className="h-3.5 w-3.5 text-emerald-400" />
                   {v.direccion_recogida || 'Dirección por confirmar'}
                 </p>
+                {v.direccion_recogida && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.direccion_recogida}, La Caleta, Republica Dominicana`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-[11px] text-sky-400 hover:underline mt-0.5 font-medium"
+                  >
+                    Abrir ruta en Google Maps ↗
+                  </a>
+                )}
                 <p className="text-xs text-slate-500 mt-0.5">
                   Destino: Colegio {v.codigo_colegio_raw || 'N/A'} ·{' '}
                   {v.nombre_recinto_raw || 'Recinto'}
