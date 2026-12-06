@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { AlcaldesaDashboardClient } from '@/components/AlcaldesaDashboardClient';
 import { AlcaldesaManagementPanel } from '@/components/AlcaldesaManagementPanel';
+import { AlcaldesaAiCommander } from '@/components/AlcaldesaAiCommander';
 
 export default async function AlcaldesaPage() {
   const { profile } = await requireAuth(['alcaldesa']);
@@ -118,6 +119,7 @@ export default async function AlcaldesaPage() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <DashboardHeader fullName={profile.full_name} role={profile.role} />
       <main className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+        <AlcaldesaAiCommander />
         <AlcaldesaDashboardClient
           fuerzaReal={fuerzaReal}
           duplicados={duplicados}
