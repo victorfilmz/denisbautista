@@ -1,4 +1,5 @@
 export type UserRole =
+  | 'superadmin'
   | 'alcaldesa'
   | 'regidor'
   | 'coordinador'

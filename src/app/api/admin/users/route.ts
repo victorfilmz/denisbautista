@@ -19,6 +19,7 @@ const createUserSchema = z.object({
 });
 
 const ALLOWED_CREATIONS: Record<UserRole, UserRole[]> = {
+  superadmin: ['alcaldesa', 'regidor'],
   alcaldesa: ['regidor', 'coordinador', 'dirigente', 'call_center', 'chofer', 'delegado'],
   regidor: ['coordinador', 'dirigente'],
   coordinador: ['dirigente'],

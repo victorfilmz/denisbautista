@@ -8,6 +8,11 @@ import { getRoleLabel } from '@/lib/utils';
 import type { UserRole } from '@/types/database';
 
 const ROLE_HELP: Record<UserRole, string[]> = {
+  superadmin: [
+    '1. Revisa las solicitudes nuevas de Alcaldes, Regidores, Diputados y Senadores.',
+    '2. Pulsa «Aprobar» para crear su campaña aislada y envíales su acceso por WhatsApp.',
+    '3. Usa «Suspender» o «Reactivar» para controlar el estado de cada licencia.',
+  ],
   alcaldesa: [
     '1. Revisa arriba tu Fuerza Real (votos únicos) y los colegios que necesitan refuerzo.',
     '2. Crea Candidatos a Regidores y Dirigentes en «Crear Equipo» y envíales su acceso por WhatsApp.',

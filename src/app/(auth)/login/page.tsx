@@ -295,12 +295,18 @@ function LoginForm() {
         <p className="mt-6 text-center text-[11px] text-slate-500">
           Sin registro público · Toda actividad queda auditada por nivel de seguridad.
         </p>
-        <div className="mt-4 pt-4 border-t border-slate-800 text-center">
+        <div className="mt-4 pt-4 border-t border-slate-800 text-center space-y-2">
           <a
             href="/candidatos"
             className="block text-xs text-sky-300 hover:text-white font-semibold underline underline-offset-4"
           >
             ¿Eres simpatizante? Conoce nuestra boleta PRM y propuestas →
+          </a>
+          <a
+            href="/solicitar-acceso"
+            className="block text-xs text-slate-300 hover:text-white"
+          >
+            ¿Eres Candidato (Alcalde, Regidor, Diputado o Senador)? Solicita tu plataforma →
           </a>
         </div>
       </div>

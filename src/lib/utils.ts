@@ -20,6 +20,8 @@ export function normalizePhone(raw: string): string {
 
 export function getDashboardPathForRole(role: UserRole): string {
   switch (role) {
+    case 'superadmin':
+      return '/superadmin';
     case 'alcaldesa':
       return '/alcaldesa';
     case 'regidor':
@@ -39,6 +41,7 @@ export function getDashboardPathForRole(role: UserRole): string {
 
 export function getRoleLabel(role: UserRole): string {
   const labels: Record<UserRole, string> = {
+    superadmin: 'Superadministrador SaaS',
     alcaldesa: 'Candidato(a) a Alcalde',
     regidor: 'Candidato(a) a Regidor',
     coordinador: 'Coordinador de Zona',
