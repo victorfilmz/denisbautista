@@ -1,10 +1,26 @@
 'use client';
 
 import { useState } from 'react';
-import { UserPlus, Award, CalendarPlus, CheckCircle2, Loader2, Copy } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import {
+  UserPlus,
+  Award,
+  CalendarPlus,
+  CheckCircle2,
+  Loader2,
+  Copy,
+  Camera,
+  PhoneCall,
+  Car,
+  FileCheck2,
+  Globe,
+} from 'lucide-react';
+import { CedulaScannerForm } from '@/components/CedulaScannerForm';
 
 export function AlcaldesaManagementPanel() {
-  const [tab, setTab] = useState<'usuario' | 'candidato' | 'evento'>('usuario');
+  const router = useRouter();
+  const [tab, setTab] = useState<'escanear' | 'usuario' | 'candidato' | 'evento'>('escanear');
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [lastEventUrl, setLastEventUrl] = useState<string | null>(null);
@@ -124,36 +140,78 @@ export function AlcaldesaManagementPanel() {
   }
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setTab('usuario')}
-          className={`inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl font-semibold ${
-            tab === 'usuario' ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400'
-          }`}
+    <div className="space-y-4">
+      {/* Accesos rápidos a módulos operativos */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <Link
+          href="/call-center"
+          className="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 text-xs font-semibold flex items-center gap-2 text-sky-300"
         >
-          <UserPlus className="h-3.5 w-3.5" /> Crear Equipo
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('candidato')}
-          className={`inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl font-semibold ${
-            tab === 'candidato' ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400'
-          }`}
+          <PhoneCall className="h-4 w-4 shrink-0" /> Call Center (10%)
+        </Link>
+        <Link
+          href="/chofer"
+          className="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 text-xs font-semibold flex items-center gap-2 text-amber-300"
         >
-          <Award className="h-3.5 w-3.5" /> Publicar Candidato
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('evento')}
-          className={`inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl font-semibold ${
-            tab === 'evento' ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400'
-          }`}
+          <Car className="h-4 w-4 shrink-0" /> Rutas Choferes
+        </Link>
+        <Link
+          href="/delegado"
+          className="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 text-xs font-semibold flex items-center gap-2 text-emerald-300"
         >
-          <CalendarPlus className="h-3.5 w-3.5" /> Crear Evento QR
-        </button>
+          <FileCheck2 className="h-4 w-4 shrink-0" /> Conteo Rápido Actas
+        </Link>
+        <Link
+          href="/candidatos"
+          className="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 text-xs font-semibold flex items-center gap-2 text-white"
+        >
+          <Globe className="h-4 w-4 shrink-0" /> Ver Portal Público
+        </Link>
       </div>
+
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setTab('escanear')}
+            className={`inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl font-semibold ${
+              tab === 'escanear' ? 'bg-[#0052A5] text-white' : 'bg-slate-950 text-slate-400'
+            }`}
+          >
+            <Camera className="h-3.5 w-3.5" /> Escanear Cédula
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('usuario')}
+            className={`inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl font-semibold ${
+              tab === 'usuario' ? 'bg-[#0052A5] text-white' : 'bg-slate-950 text-slate-400'
+            }`}
+          >
+            <UserPlus className="h-3.5 w-3.5" /> Crear Equipo
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('candidato')}
+            className={`inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl font-semibold ${
+              tab === 'candidato' ? 'bg-[#0052A5] text-white' : 'bg-slate-950 text-slate-400'
+            }`}
+          >
+            <Award className="h-3.5 w-3.5" /> Publicar Candidato
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('evento')}
+            className={`inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl font-semibold ${
+              tab === 'evento' ? 'bg-[#0052A5] text-white' : 'bg-slate-950 text-slate-400'
+            }`}
+          >
+            <CalendarPlus className="h-3.5 w-3.5" /> Crear Evento QR
+          </button>
+        </div>
+
+        {tab === 'escanear' && (
+          <CedulaScannerForm onRegistered={() => router.refresh()} />
+        )}
 
       {msg && (
         <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs text-emerald-200 flex items-center justify-between gap-2">
@@ -319,6 +377,7 @@ export function AlcaldesaManagementPanel() {
           </button>
         </form>
       )}
+      </div>
     </div>
   );
 }
