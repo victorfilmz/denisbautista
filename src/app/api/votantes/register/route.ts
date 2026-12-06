@@ -12,8 +12,8 @@ const registerVotanteSchema = z.object({
   nombre_recinto: z.string().optional().default(''),
   necesita_transporte: z.boolean().default(false),
   direccion_recogida: z.string().optional().default(''),
-  lat: z.number().optional(),
-  lng: z.number().optional(),
+  lat: z.number({ message: 'Debes activar el GPS / Ubicación en tu celular para registrar votantes.' }),
+  lng: z.number({ message: 'Debes activar el GPS / Ubicación en tu celular para registrar votantes.' }),
 });
 
 export async function POST(request: Request) {

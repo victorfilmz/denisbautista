@@ -141,16 +141,31 @@ export function CedulaScannerForm({ onRegistered }: Props) {
     setSaving(true);
     setFeedback(null);
 
-    // Captura silenciosa de GPS anti-fraude (si el navegador lo permite)
-    let coords: { lat?: number; lng?: number } = {};
-    if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-      coords = await new Promise((resolve) => {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-          () => resolve({}),
-          { enableHighAccuracy: false, timeout: 2500 }
-        );
+    // GPS OBLIGATORIO anti-fraude: no se permite guardar sin ubicación activa
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      setSaving(false);
+      setFeedback({
+        type: 'err',
+        text: 'Tu dispositivo no soporta GPS. Es obligatorio activar la ubicación para registrar personas.',
       });
+      return;
+    }
+
+    const coords = await new Promise<{ lat: number; lng: number } | null>((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    if (!coords) {
+      setSaving(false);
+      setFeedback({
+        type: 'err',
+        text: 'GPS obligatorio: activa la ubicación de tu celular y presiona "Permitir" en el navegador para poder guardar.',
+      });
+      return;
     }
 
     const payload = {
@@ -161,7 +176,8 @@ export function CedulaScannerForm({ onRegistered }: Props) {
       nombre_recinto: recinto,
       necesita_transporte: necesitaTransporte,
       direccion_recogida: direccionRecogida,
-      ...coords,
+      lat: coords.lat,
+      lng: coords.lng,
     };
 
     try {

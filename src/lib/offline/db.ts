@@ -9,6 +9,8 @@ export interface OfflineVotante {
   nombre_recinto: string;
   necesita_transporte: boolean;
   direccion_recogida: string;
+  lat: number;
+  lng: number;
   createdAt: string;
   synced: number; // 0 = pendiente, 1 = sincronizado
   lastError?: string;
@@ -55,6 +57,8 @@ export async function syncPendingVotantes(): Promise<{ synced: number; failed: n
           nombre_recinto: item.nombre_recinto,
           necesita_transporte: item.necesita_transporte,
           direccion_recogida: item.direccion_recogida,
+          lat: item.lat,
+          lng: item.lng,
         }),
       });
 
