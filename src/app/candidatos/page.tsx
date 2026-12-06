@@ -16,14 +16,27 @@ function getWhatsAppUrl(phone: string, candidateName: string): string {
 }
 
 export default async function CandidatosPublicPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from('candidatos_publicos')
-    .select('*')
-    .eq('activo', true)
-    .order('orden', { ascending: true });
+  let candidatos: CandidatoPublico[] = [];
+  const hasSupabase =
+    Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    Boolean(
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    );
 
-  const candidatos = (data ?? []) as CandidatoPublico[];
+  if (hasSupabase) {
+    try {
+      const supabase = await createClient();
+      const { data } = await supabase
+        .from('candidatos_publicos')
+        .select('*')
+        .eq('activo', true)
+        .order('orden', { ascending: true });
+      candidatos = (data ?? []) as CandidatoPublico[];
+    } catch {
+      candidatos = [];
+    }
+  }
   const alcaldesa = candidatos.find((c) => c.cargo === 'alcaldesa');
   const regidores = candidatos.filter((c) => c.cargo === 'regidor');
 
