@@ -10,6 +10,7 @@ const candidatoSchema = z.object({
   telefono: z.string().optional().default(''),
   whatsapp: z.string().optional().default(''),
   zona: z.string().optional().default(''),
+  foto_url: z.string().optional(),
   biografia: z.string().optional().default(''),
   propuestas: z.array(z.string()).default([]),
   orden: z.number().int().default(10),
