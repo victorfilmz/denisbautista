@@ -86,7 +86,7 @@ export default async function CandidatosPublicPage() {
               )}
               <div>
                 <span className="inline-block text-[11px] uppercase tracking-wider font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-1">
-                  Candidata a Alcaldesa
+                  Alcalde / Alcaldesa · PRM
                 </span>
                 <h2 className="text-2xl font-bold text-white">{alcaldesa.nombre_completo}</h2>
                 {alcaldesa.eslogan && (
@@ -148,7 +148,7 @@ export default async function CandidatosPublicPage() {
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 text-emerald-400" />
-            <h2 className="text-lg font-bold">Candidatos a Regidores</h2>
+            <h2 className="text-lg font-bold">Regidores / Vocales</h2>
           </div>
 
           {regidores.length > 0 ? (

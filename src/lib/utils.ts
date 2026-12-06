@@ -39,8 +39,8 @@ export function getDashboardPathForRole(role: UserRole): string {
 
 export function getRoleLabel(role: UserRole): string {
   const labels: Record<UserRole, string> = {
-    alcaldesa: 'Candidata a Alcaldesa',
-    regidor: 'Candidato a Regidor',
+    alcaldesa: 'Candidato(a) a Alcalde',
+    regidor: 'Candidato(a) a Regidor',
     coordinador: 'Coordinador de Zona',
     dirigente: 'Dirigente / Multiplicador',
     call_center: 'Operador Call Center',

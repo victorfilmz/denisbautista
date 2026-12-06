@@ -340,8 +340,8 @@ export function AlcaldesaManagementPanel({
             onChange={(e) => setCCargo(e.target.value as 'alcaldesa' | 'regidor')}
             className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm"
           >
-            <option value="alcaldesa">Candidata a Alcaldesa</option>
-            <option value="regidor">Candidato a Regidor</option>
+            <option value="alcaldesa">Alcalde / Alcaldesa</option>
+            <option value="regidor">Regidor / Regidora</option>
           </select>
           <input
             required
