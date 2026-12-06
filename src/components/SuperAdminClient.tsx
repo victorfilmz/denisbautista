@@ -12,6 +12,8 @@ interface SolicitudRow {
   demarcacion: string;
   telefono: string;
   partido: string;
+  lat?: number | null;
+  lng?: number | null;
   estado: 'pendiente' | 'aprobado' | 'rechazado' | 'suspendido';
   created_at: string;
 }
@@ -102,6 +104,16 @@ export function SuperAdminClient({ initialSolicitudes }: { initialSolicitudes: S
                 <p className="text-xs text-slate-400 font-mono">
                   Cédula: {s.cedula} · Tel: {s.telefono} · {s.demarcacion}
                 </p>
+                {typeof s.lat === 'number' && typeof s.lng === 'number' && (
+                  <a
+                    href={`https://www.google.com/maps?q=${s.lat},${s.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-[11px] text-sky-400 hover:underline mt-0.5 font-mono"
+                  >
+                    📍 Ver ubicación GPS de registro ({s.lat.toFixed(4)}, {s.lng.toFixed(4)}) ↗
+                  </a>
+                )}
               </div>
               <div className="flex gap-2">
                 <button

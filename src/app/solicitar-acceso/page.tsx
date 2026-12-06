@@ -20,6 +20,27 @@ export default function SolicitarAccesoPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      setLoading(false);
+      setError('Tu dispositivo no soporta GPS. Es obligatorio activar la ubicación para registrarte.');
+      return;
+    }
+
+    const coords = await new Promise<{ lat: number; lng: number } | null>((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    if (!coords) {
+      setLoading(false);
+      setError('Ubicación GPS obligatoria: activa el GPS y presiona "Permitir" en tu navegador para poder registrarte.');
+      return;
+    }
+
     try {
       const res = await fetch('/api/solicitudes', {
         method: 'POST',
@@ -32,6 +53,8 @@ export default function SolicitarAccesoPage() {
           telefono,
           email,
           partido,
+          lat: coords.lat,
+          lng: coords.lng,
         }),
       });
       const data = await res.json();

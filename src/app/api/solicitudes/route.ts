@@ -11,6 +11,8 @@ const solicitudSchema = z.object({
   telefono: z.string().min(7, 'Teléfono / WhatsApp requerido'),
   email: z.string().email().optional().or(z.literal('')),
   partido: z.string().optional().default('PRM'),
+  lat: z.number({ message: 'Debes activar tu ubicación GPS para completar el registro.' }),
+  lng: z.number({ message: 'Debes activar tu ubicación GPS para completar el registro.' }),
 });
 
 export async function POST(request: Request) {
@@ -33,6 +35,8 @@ export async function POST(request: Request) {
       telefono: normalizePhone(parsed.data.telefono),
       email: parsed.data.email?.trim() || null,
       partido: parsed.data.partido.trim() || 'PRM',
+      lat: parsed.data.lat,
+      lng: parsed.data.lng,
       estado: 'pendiente',
     });
 
