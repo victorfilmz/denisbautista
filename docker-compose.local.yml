@@ -1,0 +1,11 @@
+services:
+  electoral-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    container_name: electoral-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local

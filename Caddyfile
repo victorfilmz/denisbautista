@@ -1,0 +1,6 @@
+# Reemplaza tu-dominio.com por el dominio real apuntando a tu VPS
+# Caddy genera y renueva el certificado HTTPS (Let's Encrypt) automáticamente.
+
+{$APP_DOMAIN:localhost} {
+    reverse_proxy electoral-app:3000
+}

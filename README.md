@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sistema de Logística y Estructura Electoral (PRM)
 
-## Getting Started
+Plataforma privada PWA de organización piramidal (5 niveles), escaneo inteligente de cédulas en memoria con **Groq Vision**, control de duplicados sin fuga de información, verificación Call Center, portal público de candidatos, check-in de eventos con QR y operativo completo del **Día D** (Evolution API WhatsApp, transporte y Conteo Rápido de actas).
 
-First, run the development server:
+## Arquitectura y Stack
+- **Next.js 16 (App Router, Standalone) + TypeScript + Tailwind CSS**
+- **Supabase (PostgreSQL + Row Level Security + Auth 2FA + Storage)**
+- **Groq Vision API** (lectura de cédula en memoria y actas de escrutinio + Resumen Ejecutivo IA)
+- **Evolution API** (WhatsApp masivo Día D + bienvenida automática)
+- **Dexie.js (IndexedDB) + Service Worker** (captura offline en sectores sin señal)
+- **Docker + Caddy** (HTTPS automático con Let's Encrypt en VPS)
 
+## Despliegue en Producción (VPS)
+
+### 1. Base de Datos (Supabase)
+Ejecuta en orden en el SQL Editor de Supabase:
+1. `supabase/migrations/001_initial_schema.sql`
+2. `supabase/migrations/002_candidatos_publicos.sql`
+3. `supabase/migrations/003_eventos_geo_fidelizacion.sql`
+4. `supabase/migrations/004_login_por_cedula.sql`
+5. `supabase/seed_inicial.sql`
+
+Luego crea el bucket privado **`actas-escrutinio`** en Supabase Storage.
+
+### 2. Variables de Entorno
+Copia `.env.example` a `.env.local` y completa tus claves reales de Supabase, Groq, Evolution API y tu dominio (`APP_DOMAIN`).
+
+### 3. Crear Cuenta Maestra (Nivel 1 — Alcaldesa)
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+node --env-file=.env.local scripts/create-alcaldesa.mjs
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 4. Levantar con Docker + HTTPS Automático
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Verificación de Salud
+- `GET /api/health` → `{ "status": "ok" }`
+- `/login` → Acceso por **Cédula + PIN** (sesión única) o **Correo + 2FA**
+- `/candidatos` → Portal público PRM para simpatizantes

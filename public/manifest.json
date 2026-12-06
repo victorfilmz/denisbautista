@@ -1,0 +1,27 @@
+{
+  "name": "PRM · Logística y Estructura Electoral",
+  "short_name": "PRM Electoral",
+  "description": "Plataforma privada de organización piramidal, escaneo inteligente y movilización para el Día D",
+  "start_url": "/login",
+  "display": "standalone",
+  "background_color": "#041A3B",
+  "theme_color": "#0052A5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/prm-logo.png",
+      "sizes": "350x350",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

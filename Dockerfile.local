@@ -1,0 +1,22 @@
+# Dockerfile para despliegue local usando la imagen alpine:3.20 en caché
+# (Mantiene Dockerfile intacto para el VPS en producción)
+FROM alpine:3.20
+
+WORKDIR /app
+RUN apk add --no-cache nodejs wget
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+COPY public ./public
+COPY .next/standalone ./
+COPY .next/static ./.next/static
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
+
+CMD ["node", "server.js"]
