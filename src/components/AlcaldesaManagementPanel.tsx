@@ -18,7 +18,11 @@ import {
 } from 'lucide-react';
 import { CedulaScannerForm } from '@/components/CedulaScannerForm';
 
-export function AlcaldesaManagementPanel() {
+export function AlcaldesaManagementPanel({
+  regidores = [],
+}: {
+  regidores?: Array<{ id: string; full_name: string }>;
+}) {
   const router = useRouter();
   const [tab, setTab] = useState<'escanear' | 'usuario' | 'candidato' | 'evento'>('escanear');
   const [loading, setLoading] = useState(false);
@@ -28,7 +32,8 @@ export function AlcaldesaManagementPanel() {
   // Form Usuario
   const [uName, setUName] = useState('');
   const [uCedula, setUCedula] = useState('');
-  const [uRole, setURole] = useState('dirigente');
+  const [uRole, setURole] = useState('regidor');
+  const [uRegidorId, setURegidorId] = useState('');
   const [uPhone, setUPhone] = useState('');
   const [uPin, setUPin] = useState('');
   const [uMeta, setUMeta] = useState(25);
@@ -61,6 +66,7 @@ export function AlcaldesaManagementPanel() {
           phone: uPhone,
           pin: uPin,
           meta_votantes: Number(uMeta),
+          regidor_id: uRegidorId || null,
         }),
       });
       const data = await res.json();
@@ -70,6 +76,8 @@ export function AlcaldesaManagementPanel() {
       setUCedula('');
       setUPhone('');
       setUPin('');
+      setURegidorId('');
+      router.refresh();
     } catch (err) {
       setMsg(err instanceof Error ? err.message : 'Error');
     } finally {
@@ -258,6 +266,20 @@ export function AlcaldesaManagementPanel() {
             <option value="chofer">Chofer Día D</option>
             <option value="delegado">Delegado de Mesa</option>
           </select>
+          {(uRole === 'dirigente' || uRole === 'coordinador') && regidores.length > 0 && (
+            <select
+              value={uRegidorId}
+              onChange={(e) => setURegidorId(e.target.value)}
+              className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm"
+            >
+              <option value="">Asignar a Candidato a Regidor (opcional)</option>
+              {regidores.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Debajo de: {r.full_name}
+                </option>
+              ))}
+            </select>
+          )}
           <input
             required
             placeholder="Teléfono (ej. 8095551234)"

@@ -24,7 +24,7 @@ export default async function AlcaldesaPage() {
       .select('dirigente_id, regidor_id, es_duplicado, votante_id'),
     supabase
       .from('profiles')
-      .select('id, full_name, role, meta_votantes, is_active')
+      .select('id, full_name, role, meta_votantes, is_active, regidor_id')
       .in('role', ['regidor', 'coordinador', 'dirigente']),
     supabase.from('actas_escrutinio').select('votos_propios, total_votos'),
   ]);
@@ -91,6 +91,29 @@ export default async function AlcaldesaPage() {
     totalVotos: (actas ?? []).reduce((acc, a) => acc + (a.total_votos ?? 0), 0),
   };
 
+  const regidoresList = (perfiles ?? []).filter((p) => p.role === 'regidor');
+  const estructuraRegidores = regidoresList.map((reg) => {
+    const equipoRama = (perfiles ?? []).filter(
+      (p) => p.id !== reg.id && p.regidor_id === reg.id
+    );
+    const votosRama = listaRegistros.filter(
+      (r) => !r.es_duplicado && (r.regidor_id === reg.id || r.dirigente_id === reg.id)
+    ).length;
+    return {
+      id: reg.id,
+      full_name: reg.full_name,
+      meta: reg.meta_votantes ?? 250,
+      votosRama,
+      totalDirigentes: equipoRama.length,
+      dirigentes: equipoRama.map((d) => ({
+        id: d.id,
+        full_name: d.full_name,
+        role: d.role,
+        registrados: countByUser.get(d.id) ?? 0,
+      })),
+    };
+  });
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <DashboardHeader fullName={profile.full_name} role={profile.role} />
@@ -106,7 +129,71 @@ export default async function AlcaldesaPage() {
           actasResumen={actasResumen}
           exportRows={listaVotantes}
         />
-        <AlcaldesaManagementPanel />
+
+        {/* Estructura Jerárquica por Candidato a Regidor */}
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 className="text-base font-bold">
+              Candidatos a Regidores debajo de {profile.full_name} ({estructuraRegidores.length})
+            </h2>
+            <p className="text-xs text-slate-400">
+              Cada candidato con sus dirigentes asignados y el total de simpatizantes reales aportados.
+            </p>
+          </div>
+          {estructuraRegidores.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {estructuraRegidores.map((reg) => {
+                const pct = Math.min(100, Math.round((reg.votosRama / Math.max(1, reg.meta)) * 100));
+                return (
+                  <div
+                    key={reg.id}
+                    className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-sm text-white">{reg.full_name}</p>
+                        <p className="text-xs text-sky-400">
+                          {reg.totalDirigentes} dirigente(s) en su equipo
+                        </p>
+                      </div>
+                      <span className="text-sm font-mono font-bold text-emerald-400">
+                        {reg.votosRama} / {reg.meta} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                      <div className="h-full bg-[#0052A5]" style={{ width: `${pct}%` }} />
+                    </div>
+                    {reg.dirigentes.length > 0 ? (
+                      <div className="pt-1 border-t border-slate-800 space-y-1">
+                        {reg.dirigentes.map((d) => (
+                          <div key={d.id} className="flex items-center justify-between text-xs">
+                            <span className="text-slate-300">
+                              • {d.full_name}{' '}
+                              <span className="text-slate-500 capitalize">({d.role})</span>
+                            </span>
+                            <span className="font-mono text-emerald-300">
+                              {d.registrados} simpatizantes
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-500">Sin dirigentes asignados aún.</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500">
+              Crea tu primer Candidato a Regidor abajo en «Crear Equipo» para ver su estructura aquí.
+            </p>
+          )}
+        </section>
+
+        <AlcaldesaManagementPanel
+          regidores={regidoresList.map((r) => ({ id: r.id, full_name: r.full_name }))}
+        />
       </main>
     </div>
   );

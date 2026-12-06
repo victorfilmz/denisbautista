@@ -15,6 +15,7 @@ const createUserSchema = z.object({
   password: z.string().min(8).optional(),
   pin: z.string().regex(/^\d{6}$/).optional(),
   meta_votantes: z.number().int().min(1).default(25),
+  regidor_id: z.string().uuid().optional().nullable(),
 });
 
 const ALLOWED_CREATIONS: Record<UserRole, UserRole[]> = {
@@ -75,7 +76,7 @@ export async function POST(request: Request) {
     const regidorId =
       auth.profile.role === 'regidor'
         ? auth.userId
-        : auth.profile.regidor_id;
+        : data.regidor_id || auth.profile.regidor_id;
 
     const { error: profileErr } = await admin.from('profiles').insert({
       id: created.user.id,

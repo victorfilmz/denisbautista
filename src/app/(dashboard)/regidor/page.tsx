@@ -2,6 +2,7 @@ import { requireAuth } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { CreateSubordinateForm } from '@/components/CreateSubordinateForm';
+import { CedulaScannerForm } from '@/components/CedulaScannerForm';
 
 export default async function RegidorPage() {
   const { profile } = await requireAuth(['regidor']);
@@ -65,6 +66,8 @@ export default async function RegidorPage() {
             )}
           </div>
         </div>
+        <CedulaScannerForm />
+
         <CreateSubordinateForm
           allowedRoles={[
             { value: 'coordinador', label: 'Coordinador de Zona' },
