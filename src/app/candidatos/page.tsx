@@ -72,16 +72,16 @@ export default async function CandidatosPublicPage() {
         {/* Candidata a Alcaldesa destacada */}
         {alcaldesa && (
           <section className="bg-gradient-to-br from-[#0052A5]/70 via-[#08244D] to-[#08244D] border border-sky-400/35 rounded-3xl p-6 space-y-5 shadow-xl">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6">
               {alcaldesa.foto_url ? (
                 <img
                   src={alcaldesa.foto_url}
                   alt={alcaldesa.nombre_completo}
-                  className="h-20 w-20 rounded-2xl object-cover border-2 border-emerald-500/50"
+                  className="w-full max-w-[260px] aspect-square sm:w-56 sm:h-56 mx-auto sm:mx-0 rounded-2xl object-cover object-top border-2 border-sky-300/60 shadow-xl shrink-0"
                 />
               ) : (
-                <div className="h-20 w-20 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                  <Award className="h-9 w-9 text-emerald-400" />
+                <div className="w-40 h-40 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                  <Award className="h-14 w-14 text-emerald-400" />
                 </div>
               )}
               <div>
@@ -159,15 +159,15 @@ export default async function CandidatosPublicPage() {
                   className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
                       {r.foto_url ? (
                         <img
                           src={r.foto_url}
                           alt={r.nombre_completo}
-                          className="h-14 w-14 rounded-xl object-cover border border-slate-700"
+                          className="h-28 w-28 sm:h-32 sm:w-32 rounded-2xl object-cover object-top border-2 border-sky-400/40 shadow-md shrink-0"
                         />
                       ) : (
-                        <div className="h-14 w-14 rounded-xl bg-slate-800 flex items-center justify-center text-lg font-bold text-emerald-400 shrink-0">
+                        <div className="h-24 w-24 rounded-2xl bg-slate-800 flex items-center justify-center text-2xl font-bold text-sky-400 shrink-0">
                           {r.nombre_completo.charAt(0)}
                         </div>
                       )}
