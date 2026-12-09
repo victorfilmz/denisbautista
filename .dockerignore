@@ -1,0 +1,23 @@
+# Dependencias y artefactos de build
+node_modules
+.next
+coverage
+npm-debug.log*
+
+# Claves y entorno locales (nunca entrar a la imagen)
+.env
+.env.*
+!.env.example
+
+# Git y metadatos
+.git
+.gitignore
+.github
+
+# Tests y herramientas de desarrollo
+tests
+supabase/.temp
+
+# Documentación y artefactos locales
+docs
+*.log

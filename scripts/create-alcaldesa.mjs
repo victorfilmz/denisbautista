@@ -16,12 +16,20 @@ if (!url || !serviceKey || url.includes('tu-proyecto')) {
   process.exit(1);
 }
 
+const ALCALDESA_PASSWORD = process.env.ALCALDESA_PASSWORD;
+const ALCALDESA_PIN = process.env.ALCALDESA_PIN;
+
+if (!ALCALDESA_PASSWORD || !ALCALDESA_PIN) {
+  console.error('Error: define ALCALDESA_PASSWORD y ALCALDESA_PIN en .env.local (sin valores por defecto).');
+  process.exit(1);
+}
+
 const ALCALDESA = {
   full_name: 'Denis Bautista',
   cedula: '001-1155891-2',
   email: process.env.ALCALDESA_EMAIL || 'denis.bautista@prm-campana.do',
-  password: process.env.ALCALDESA_PASSWORD || 'CambiarEstaClave2026!',
-  pin: process.env.ALCALDESA_PIN || '202601',
+  password: ALCALDESA_PASSWORD,
+  pin: ALCALDESA_PIN,
 };
 
 const admin = createClient(url, serviceKey, {

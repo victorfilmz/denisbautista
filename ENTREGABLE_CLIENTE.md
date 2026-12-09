@@ -9,10 +9,10 @@
 - **Cédula:** `001-1155891-2`
 - **Acceso Rápido (Cédula + PIN):**
   - Cédula: `001-1155891-2`
-  - PIN inicial: `202601` *(cambiar en el primer ingreso)*
+  - PIN inicial: asígnalo en el primer ingreso desde el panel. No guardes credenciales reales en esta hoja.
 - **Acceso Ejecutivo (Correo + 2FA):**
   - Correo: `denis.bautista@prm-campana.do`
-  - Contraseña inicial: `CambiarEstaClave2026!` *(cambiar y activar 2FA)*
+  - Contraseña inicial: asígnala en el primer ingreso. No guardes credenciales reales en esta hoja.
 
 ## 3. Cómo Empezar (Primeros 5 Minutos)
 1. Ingresar a `/login` con las credenciales de Nivel 1.

@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { checkRateLimit, recordAttempt } from '@/lib/rate-limit';
 import { DEVICE_SESSION_COOKIE } from '@/lib/auth/session';
 import { getDashboardPathForRole, normalizeCedula } from '@/lib/utils';
 import type { UserRole } from '@/types/database';
@@ -25,7 +26,19 @@ export async function POST(request: Request) {
     }
 
     const cedula = normalizeCedula(parsed.data.cedula);
-    const admin = createAdminClient();
+        const ip =
+          request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+          request.headers.get('cf-connecting-ip') ||
+          'unknown';
+
+        if (await checkRateLimit('pin', cedula, ip, 5, 100)) {
+          return NextResponse.json(
+            { error: 'Demasiados intentos. Espera unos minutos antes de volver a intentar.' },
+            { status: 429, headers: { 'Retry-After': '900' } }
+          );
+        }
+
+        const admin = createAdminClient();
 
     const { data: profile, error } = await admin
       .from('profiles')
@@ -34,27 +47,33 @@ export async function POST(request: Request) {
       .single();
 
     if (error || !profile) {
-      return NextResponse.json({ error: 'Cédula o PIN incorrecto.' }, { status: 401 });
-    }
+          await recordAttempt('pin', cedula, ip, false);
+          return NextResponse.json({ error: 'Cédula o PIN incorrecto.' }, { status: 401 });
+        }
 
-    if (!profile.is_active) {
-      return NextResponse.json(
-        { error: 'Tu acceso ha sido desactivado por la coordinación.' },
-        { status: 403 }
-      );
-    }
+        if (!profile.is_active) {
+          await recordAttempt('pin', cedula, ip, false);
+          return NextResponse.json(
+            { error: 'Tu acceso ha sido desactivado por la coordinación.' },
+            { status: 403 }
+          );
+        }
 
-    if (!profile.pin_hash) {
-      return NextResponse.json(
-        { error: 'Esta cuenta requiere inicio de sesión con correo y contraseña (2FA).' },
-        { status: 400 }
-      );
-    }
+        if (!profile.pin_hash) {
+          await recordAttempt('pin', cedula, ip, false);
+          return NextResponse.json(
+            { error: 'Esta cuenta requiere inicio de sesión con correo y contraseña (2FA).' },
+            { status: 400 }
+          );
+        }
 
-    const validPin = await bcrypt.compare(parsed.data.pin, profile.pin_hash);
-    if (!validPin) {
-      return NextResponse.json({ error: 'Cédula o PIN incorrecto.' }, { status: 401 });
-    }
+        const validPin = await bcrypt.compare(parsed.data.pin, profile.pin_hash);
+        if (!validPin) {
+          await recordAttempt('pin', cedula, ip, false);
+          return NextResponse.json({ error: 'Cédula o PIN incorrecto.' }, { status: 401 });
+        }
+
+        await recordAttempt('pin', cedula, ip, true);
 
     // Generar nuevo token de sesión única (expulsa cualquier otro celular)
     const newSessionId = crypto.randomUUID();

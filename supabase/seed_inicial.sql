@@ -26,4 +26,4 @@ INSERT INTO candidatos_publicos (
   1,
   true
 )
-ON CONFLICT DO NOTHING;
+ON CONFLICT (cargo, nombre_completo) DO NOTHING;

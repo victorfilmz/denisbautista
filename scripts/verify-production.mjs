@@ -8,9 +8,8 @@ const required = [
   'NEXT_PUBLIC_SUPABASE_URL',
   'NEXT_PUBLIC_SUPABASE_ANON_KEY',
   'SUPABASE_SERVICE_ROLE_KEY',
-  'GROQ_API_KEY',
-  'APP_SESSION_SECRET',
-];
+    'GROQ_API_KEY',
+  ];
 
 let hasError = false;
 console.log('=== 1. Verificando variables de entorno ===');

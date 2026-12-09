@@ -11,6 +11,8 @@ const cedulaCheckin = `001-${run}-7`;
 const cedulaVoterA = `001-${run}-8`;
 const cedulaVoterAEx = `001-${run}-6`;
 const cedulaVoterB = `001-${run}-9`;
+const cedulaSolicitud = `001-${run}-4`;
+const cedulaPinTest = `001-${run}-1`;
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error('Faltan NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (usa --env-file=.env.local)');
@@ -20,6 +22,11 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
+const anon = createClient(
+  SUPABASE_URL,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  { auth: { autoRefreshToken: false, persistSession: false } }
+);
 
 const results = [];
 let failures = 0;
@@ -151,7 +158,7 @@ try {
     const page = await context.newPage();
     await page.goto(`${BASE}/solicitar-acceso`);
     await page.getByPlaceholder('Ej. Juan Carlos Medina').fill('Candidato Test');
-    await page.getByPlaceholder('001-1234567-8').fill('001-8888888-8');
+    await page.getByPlaceholder('001-1234567-8').fill(`001-${run}-3`);
     await page.locator('select').selectOption('alcalde');
     await page.getByPlaceholder('Ej. Distrito Municipal La Caleta').fill('Distrito Test');
     await page.getByPlaceholder('809-555-0000').fill('809-555-0103');
@@ -291,6 +298,106 @@ try {
       { timeout: 20000 }
     );
     await context.close();
+  });
+
+  await test('API /api/solicitudes rechaza duplicado pendiente', async () => {
+    const body = {
+      nombre_completo: 'Test Duplicado',
+      cedula: cedulaSolicitud,
+      cargo: 'alcalde',
+      demarcacion: 'Distrito Test',
+      telefono: '809-555-0105',
+      lat: 18.48,
+      lng: -69.76,
+    };
+    const first = await fetch(`${BASE}/api/solicitudes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    assert.equal(first.status, 200, await first.text());
+    const second = await fetch(`${BASE}/api/solicitudes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    assert.equal(second.status, 409);
+  });
+
+  await test('PIN login limita intentos por cédula', async () => {
+    const statuses = [];
+    for (let i = 0; i < 6; i++) {
+      const res = await fetch(`${BASE}/api/auth/pin-login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cedula: cedulaPinTest, pin: '000000' }),
+      });
+      statuses.push(res.status);
+    }
+    assert.deepEqual(statuses.slice(0, 5), [401, 401, 401, 401, 401]);
+    assert.equal(statuses[5], 429);
+  });
+
+  await test('RPC antiguo y rol bajo queda bloqueado', async () => {
+    const { data: signIn, error: signInError } = await anon.auth.signInWithPassword({
+      email: 'chofer.a@test.local',
+      password: 'ChoferA2026!',
+    });
+    assert.equal(signInError, null, `No se pudo entrar como chofer: ${signInError?.message}`);
+    const token = signIn.session.access_token;
+    const headers = {
+      apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    };
+    const rpc = (payload) =>
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/registrar_votante_seguro`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      });
+
+    const old = await rpc({
+      p_cedula: '001-7777777-7',
+      p_nombre_completo: 'Old API',
+      p_whatsapp: '809-555-0199',
+      p_codigo_colegio: '',
+      p_nombre_recinto: '',
+      p_necesita_transporte: false,
+      p_direccion_recogida: null,
+    });
+    assert.equal(old.status, 400, 'La sobrecarga de 7 argumentos no existe; sin GPS debe rechazar con 400');
+
+    const blocked = await rpc({
+      p_cedula: '001-7777778-7',
+      p_nombre_completo: 'Chofer no debe registrar',
+      p_whatsapp: '809-555-0199',
+      p_codigo_colegio: '',
+      p_nombre_recinto: '',
+      p_necesita_transporte: false,
+      p_direccion_recogida: null,
+      p_lat: 18.48,
+      p_lng: -69.76,
+    });
+    assert.equal(blocked.status, 400, 'El trigger debe bloquear al chofer');
+  });
+
+  await test('service worker registrado y viewport sin zoom bloqueado', async () => {
+    const page = await browser.newPage();
+    const res = await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
+    assert.equal(res.status(), 200);
+    const sw = await page.evaluate(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const reg = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((resolve) => setTimeout(() => resolve(null), 5000)),
+      ]);
+      return Boolean(reg);
+    });
+    assert.equal(sw, true, 'El service worker no quedó activo');
+    const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
+    assert.equal(/maximum-scale\s*=\s*1/i.test(viewport), false);
+    await page.close();
   });
 } finally {
   await browser.close();

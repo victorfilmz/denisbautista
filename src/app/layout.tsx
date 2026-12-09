@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { RegisterServiceWorker } from '@/components/RegisterServiceWorker';
 
 export const metadata: Metadata = {
   title: 'Sistema de Logística y Estructura Electoral',
@@ -12,7 +13,6 @@ export const viewport: Viewport = {
   themeColor: '#0052A5',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function RootLayout({
@@ -22,7 +22,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className="antialiased bg-[#041A3B] text-white">{children}</body>
+      <body className="antialiased bg-[#041A3B] text-white">
+          {children}
+          <RegisterServiceWorker />
+        </body>
     </html>
   );
 }

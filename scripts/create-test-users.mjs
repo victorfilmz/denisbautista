@@ -98,6 +98,16 @@ const coordinador = await ensureUser({
   pin: '111111',
 });
 
+const chofer = await ensureUser({
+  email: 'chofer.a@test.local',
+  password: 'ChoferA2026!',
+  cedula: '001-3000001-1',
+  full_name: 'Chofer de Prueba',
+  role: 'chofer',
+  parent_id: alcaldesaId,
+  pin: '112233',
+});
+
 const eventoId = '11111111-1111-4111-8111-111111111111';
 const { error: eventError } = await admin.from('eventos_campana').upsert(
   {
@@ -120,5 +130,6 @@ console.log(JSON.stringify({
   dirigenteA: { id: dirigenteA.id, cedula: '001-1000001-1', pin: '123456', email: 'dirigente.a@test.local' },
   dirigenteB: { id: dirigenteB.id, cedula: '001-1000002-2', pin: '654321', email: 'dirigente.b@test.local' },
   coordinador: { id: coordinador.id, cedula: '001-2000001-1', pin: '111111', email: 'coordinador.a@test.local' },
+  chofer: { id: chofer.id, cedula: '001-3000001-1', pin: '112233', email: 'chofer.a@test.local' },
   evento: { codigo_qr: 'TEST001', id: eventoId },
 }, null, 2));

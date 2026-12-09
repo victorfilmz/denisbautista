@@ -60,7 +60,9 @@ export function DashboardHeader({ fullName, role }: Props) {
   const [showHelp, setShowHelp] = useState(false);
   const [showSecurity, setShowSecurity] = useState(false);
   const [newPassword, setNewPassword] = useState('');
-  const [newPin, setNewPin] = useState('');
+    const [newPin, setNewPin] = useState('');
+    const [currentPin, setCurrentPin] = useState('');
+    const [currentPassword, setCurrentPassword] = useState('');
   const [saving, setSaving] = useState(false);
   const [secMsg, setSecMsg] = useState<string | null>(null);
   const isCandidate = role === 'alcaldesa' || role === 'regidor';
@@ -74,9 +76,11 @@ export function DashboardHeader({ fullName, role }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          newPassword: newPassword.trim() || undefined,
-          newPin: newPin.trim() || undefined,
-        }),
+                  currentPin: currentPin.trim() || undefined,
+                  currentPassword: currentPassword.trim() || undefined,
+                  newPassword: newPassword.trim() || undefined,
+                  newPin: newPin.trim() || undefined,
+                }),
       });
       const data = await res.json();
       setSecMsg(res.ok ? data.message : data.error ?? 'Error al actualizar');
@@ -190,24 +194,40 @@ export function DashboardHeader({ fullName, role }: Props) {
       {showSecurity && (
         <form
           onSubmit={handleChangeCreds}
-          className="max-w-6xl mx-auto mt-3 bg-[#041A3B] border border-sky-400/30 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center"
-        >
-          <input
-            type="password"
-            placeholder="Nueva contraseña (mín. 8)"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
-          />
-          <input
-            type="password"
-            inputMode="numeric"
-            maxLength={6}
-            placeholder="Nuevo PIN (6 dígitos)"
-            value={newPin}
-            onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-white"
-          />
+          className="max-w-6xl mx-auto mt-3 bg-[#041A3B] border border-sky-400/30 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center"
+                  >
+                    <input
+                      type="password"
+                      placeholder="Contraseña actual"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
+                    />
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="PIN actual"
+                      value={currentPin}
+                      onChange={(e) => setCurrentPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-white"
+                    />
+                    <input
+                      type="password"
+                      placeholder="Nueva contraseña (mín. 8)"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
+                    />
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="Nuevo PIN (6 dígitos)"
+                      value={newPin}
+                      onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-white"
+                    />
           <button
             type="submit"
             disabled={saving}

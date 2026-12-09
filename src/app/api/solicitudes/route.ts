@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { checkRateLimit, recordAttempt } from '@/lib/rate-limit';
 import { normalizeCedula, normalizePhone } from '@/lib/utils';
 
 const solicitudSchema = z.object({
@@ -41,22 +42,66 @@ export async function POST(request: Request) {
     }
 
     const admin = createAdminClient();
-    const { error } = await admin.from('solicitudes_candidatos').insert({
-      nombre_completo: parsed.data.nombre_completo.trim(),
-      cedula: normalizeCedula(parsed.data.cedula),
-      cargo: parsed.data.cargo,
-      demarcacion: parsed.data.demarcacion.trim(),
-      telefono: normalizePhone(parsed.data.telefono),
-      email: parsed.data.email?.trim() || null,
-      partido: parsed.data.partido.trim() || 'PRM',
-      lat: parsed.data.lat,
-      lng: parsed.data.lng,
-      estado: 'pendiente',
-    });
+        const ip =
+          request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+          request.headers.get('cf-connecting-ip') ||
+          'unknown';
+        const cedula = normalizeCedula(parsed.data.cedula);
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
+        if (await checkRateLimit('solicitud-ip', ip, ip, 30, 30)) {
+          return NextResponse.json(
+            { error: 'Demasiadas solicitudes desde esta dirección. Intenta más tarde.' },
+            { status: 429, headers: { 'Retry-After': '900' } }
+          );
+        }
+
+        if (await checkRateLimit('solicitud-cedula', cedula, ip, 3, 100)) {
+          return NextResponse.json(
+            { error: 'Ya hay varias solicitudes con esta cédula. Revisa tu correo o contacta al equipo.' },
+            { status: 429 }
+          );
+        }
+
+        const { data: existing } = await admin
+          .from('solicitudes_candidatos')
+          .select('id')
+          .eq('cedula', cedula)
+          .eq('estado', 'pendiente')
+          .limit(1)
+          .maybeSingle();
+
+        if (existing) {
+          return NextResponse.json(
+            { error: 'Ya existe una solicitud pendiente para esta cédula.' },
+            { status: 409 }
+          );
+        }
+
+        const { error } = await admin.from('solicitudes_candidatos').insert({
+          nombre_completo: parsed.data.nombre_completo.trim(),
+          cedula,
+          cargo: parsed.data.cargo,
+          demarcacion: parsed.data.demarcacion.trim(),
+          telefono: normalizePhone(parsed.data.telefono),
+          email: parsed.data.email?.trim() || null,
+          partido: parsed.data.partido.trim() || 'PRM',
+          lat: parsed.data.lat,
+          lng: parsed.data.lng,
+          estado: 'pendiente',
+        });
+
+        if (error) {
+          if (error.code === '23505') {
+            return NextResponse.json(
+              { error: 'Ya existe una solicitud pendiente para esta cédula.' },
+              { status: 409 }
+            );
+          }
+          await recordAttempt('solicitud-cedula', cedula, ip, false);
+          return NextResponse.json({ error: error.message }, { status: 400 });
+        }
+
+        await recordAttempt('solicitud-cedula', cedula, ip, true);
 
     return NextResponse.json({
       ok: true,

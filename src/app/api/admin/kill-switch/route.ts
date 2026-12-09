@@ -33,7 +33,23 @@ export async function POST(request: Request) {
     }
 
     const admin = createAdminClient();
-    const isActive = action === 'unblock';
+        const { data: target } = await admin
+          .from('profiles')
+          .select('id, role')
+          .eq('id', targetUserId)
+          .maybeSingle();
+
+        if (!target) {
+          return NextResponse.json({ error: 'Usuario objetivo no encontrado.' }, { status: 404 });
+        }
+        if (target.role === 'superadmin') {
+          return NextResponse.json(
+            { error: 'No se puede desactivar la cuenta de superadministrador desde aquí.' },
+            { status: 403 }
+          );
+        }
+
+        const isActive = action === 'unblock';
 
     // 1. Actualizar estado en profiles y revocar sesión única
     const { error: updateError } = await admin
@@ -61,24 +77,42 @@ export async function POST(request: Request) {
     }
 
     // 3. Reasignación opcional de registros/subordinados sin perder votantes
-    if (!isActive && reassignToUserId) {
-      await admin
-        .from('registros_dirigentes')
-        .update({ dirigente_id: reassignToUserId })
-        .eq('dirigente_id', targetUserId);
+        let reassigned = false;
+        if (!isActive && reassignToUserId) {
+          const { data: rows, error: reassignError } = await admin
+            .from('registros_dirigentes')
+            .update({ dirigente_id: reassignToUserId })
+            .eq('dirigente_id', targetUserId)
+            .select('id');
 
-      await admin
-        .from('profiles')
-        .update({ parent_id: reassignToUserId })
-        .eq('parent_id', targetUserId);
-    }
+          if (reassignError) {
+            return NextResponse.json(
+              { ok: false, error: reassignError.message, reassigned: false },
+              { status: 409 }
+            );
+          }
+          reassigned = (rows?.length ?? 0) > 0;
 
-    return NextResponse.json({
-      ok: true,
-      targetUserId,
-      is_active: isActive,
-      reassigned: Boolean(!isActive && reassignToUserId),
-    });
+          const { error: parentError } = await admin
+            .from('profiles')
+            .update({ parent_id: reassignToUserId })
+            .eq('parent_id', targetUserId)
+            .select('id');
+
+          if (parentError) {
+            return NextResponse.json(
+              { ok: false, error: parentError.message, reassigned },
+              { status: 409 }
+            );
+          }
+        }
+
+        return NextResponse.json({
+          ok: true,
+          targetUserId,
+          is_active: isActive,
+          reassigned,
+        });
   } catch (err) {
     console.error('Error en kill-switch:', err);
     return NextResponse.json({ error: 'Error interno al ejecutar Kill Switch.' }, { status: 500 });

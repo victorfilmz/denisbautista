@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import { z } from 'zod';
 import { getApiAuth } from '@/lib/auth/session';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -46,38 +47,63 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
-    if (!ALLOWED_CREATIONS[auth.profile.role].includes(data.role)) {
-      return NextResponse.json(
-        { error: 'No tienes permisos para crear este nivel de usuario.' },
-        { status: 403 }
-      );
-    }
+        if (!ALLOWED_CREATIONS[auth.profile.role].includes(data.role)) {
+          return NextResponse.json(
+            { error: 'No tienes permisos para crear este nivel de usuario.' },
+            { status: 403 }
+          );
+        }
+
+        if (!data.password && !data.pin) {
+          return NextResponse.json(
+            { error: 'Ingresa una contraseña o un PIN para el nuevo usuario.' },
+            { status: 400 }
+          );
+        }
+
+        const generatedPassword = !data.password
+          ? crypto.randomBytes(12).toString('base64url')
+          : data.password;
 
     const cedula = normalizeCedula(data.cedula);
-    const cedulaDigits = cedula.replace(/\D/g, '');
-    const phone = data.phone ? normalizePhone(data.phone) : null;
-    const email = data.email ?? `${cedulaDigits}@campana.local`;
-    const password = data.password ?? `Pin#${data.pin ?? '000000'}!Secure`;
-    const pinHash = data.pin ? await bcrypt.hash(data.pin, 10) : null;
+        const cedulaDigits = cedula.replace(/\D/g, '');
+        const phone = data.phone ? normalizePhone(data.phone) : null;
+        const email = data.email ?? `${cedulaDigits}@campana.local`;
+        const password = generatedPassword;
+        const pinHash = data.pin ? await bcrypt.hash(data.pin, 10) : null;
 
-    const admin = createAdminClient();
-    const { data: created, error: authErr } = await admin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-    });
+        const admin = createAdminClient();
+        const { data: created, error: authErr } = await admin.auth.admin.createUser({
+          email,
+          password,
+          email_confirm: true,
+        });
 
-    if (authErr || !created.user) {
-      return NextResponse.json(
-        { error: authErr?.message ?? 'No se pudo crear el usuario en Auth.' },
-        { status: 400 }
-      );
-    }
+        if (authErr || !created.user) {
+          return NextResponse.json(
+            { error: authErr?.message ?? 'No se pudo crear el usuario en Auth.' },
+            { status: 400 }
+          );
+        }
 
-    const regidorId =
-      auth.profile.role === 'regidor'
-        ? auth.userId
-        : data.regidor_id || auth.profile.regidor_id;
+        const isAlcaldesaLike =
+          auth.profile.role === 'alcaldesa' || auth.profile.role === 'superadmin';
+        const regidorId =
+              data.role === 'regidor'
+                ? created.user.id
+                : auth.profile.role === 'regidor'
+                  ? auth.userId
+                  : isAlcaldesaLike
+                    ? data.regidor_id ?? auth.profile.regidor_id
+                    : auth.profile.regidor_id;
+
+        if ((data.role === 'dirigente' || data.role === 'coordinador') && !regidorId) {
+          await admin.auth.admin.deleteUser(created.user.id);
+          return NextResponse.json(
+            { error: 'Debes indicar un regidor para dirigente o coordinador.' },
+            { status: 400 }
+          );
+        }
 
     const { error: profileErr } = await admin.from('profiles').insert({
       id: created.user.id,
@@ -98,7 +124,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: profileErr.message }, { status: 400 });
     }
 
-    return NextResponse.json({ ok: true, id: created.user.id, role: data.role });
+    return NextResponse.json({
+      ok: true,
+      id: created.user.id,
+      role: data.role,
+      ...(generatedPassword !== data.password ? { password: generatedPassword } : {}),
+    });
   } catch (err) {
     console.error('Error creando usuario:', err);
     return NextResponse.json({ error: 'Error interno al crear usuario.' }, { status: 500 });

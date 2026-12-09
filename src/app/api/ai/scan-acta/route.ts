@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { scanActaWithGroq } from '@/lib/ai/groq-vision';
 
 const actaSchema = z.object({
-  actaImage: z.string().min(20, 'Falta la foto del acta'),
+  actaImage: z.string().min(20, 'Falta la foto del acta').max(12_000_000, 'La imagen es demasiado grande'),
   codigo_colegio: z.string().optional(),
 });
 
@@ -23,14 +23,21 @@ export async function POST(request: Request) {
     }
 
     const extracted = await scanActaWithGroq(parsed.data.actaImage);
-    const codigoFinal = parsed.data.codigo_colegio?.trim() || extracted.codigo_colegio || 'SIN-CODIGO';
+        const codigoFinal = parsed.data.codigo_colegio?.trim() || extracted.codigo_colegio || 'SIN-CODIGO';
+
+        if (codigoFinal === 'SIN-CODIGO' && !parsed.data.codigo_colegio?.trim()) {
+          return NextResponse.json(
+            { error: 'No se pudo leer el código del colegio. Inclúyelo o revisa la foto.' },
+            { status: 400 }
+          );
+        }
 
     const supabase = await createClient();
 
     // Guardar foto del acta en Supabase Storage privado como respaldo legal
     const base64Data = parsed.data.actaImage.replace(/^data:image\/\w+;base64,/, '');
     const buffer = Buffer.from(base64Data, 'base64');
-    const storagePath = `actas/${codigoFinal}-${Date.now()}.jpg`;
+    const storagePath = `${auth.userId}/${codigoFinal}-${Date.now()}.jpg`;
 
     await supabase.storage.from('actas-escrutinio').upload(storagePath, buffer, {
       contentType: 'image/jpeg',
@@ -53,8 +60,14 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
+          if (error.code === '23505') {
+            return NextResponse.json(
+              { error: 'Ya existe un acta para este delegado y colegio.' },
+              { status: 409 }
+            );
+          }
+          return NextResponse.json({ error: error.message }, { status: 400 });
+        }
 
     return NextResponse.json({ ok: true, acta, extracted });
   } catch (err) {
