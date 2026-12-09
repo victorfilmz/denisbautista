@@ -18,12 +18,16 @@ Ejecuta en orden en el SQL Editor de Supabase:
 2. `supabase/migrations/002_candidatos_publicos.sql`
 3. `supabase/migrations/003_eventos_geo_fidelizacion.sql`
 4. `supabase/migrations/004_login_por_cedula.sql`
-5. `supabase/seed_inicial.sql`
+5. `supabase/migrations/005_saas_superadmin.sql`
+6. `supabase/migrations/006_fix_duplicados_rpc.sql`
+7. `supabase/migrations/007_superadmin_policy.sql`
+8. `supabase/seed_inicial.sql`
 
 Luego crea el bucket privado **`actas-escrutinio`** en Supabase Storage.
 
 ### 2. Variables de Entorno
-Copia `.env.example` a `.env.local` y completa tus claves reales de Supabase, Groq, Evolution API y tu dominio (`APP_DOMAIN`).
+
+Copia `.env.example` a `.env.local` y completa tus claves reales de Supabase, Groq, Evolution API y tu dominio (`APP_DOMAIN`). El archivo `.env.example` está versionado; `.env.local` queda ignorado por git.
 
 ### 3. Crear Cuenta Maestra (Nivel 1 — Alcaldesa)
 ```bash

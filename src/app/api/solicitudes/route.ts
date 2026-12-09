@@ -4,15 +4,29 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { normalizeCedula, normalizePhone } from '@/lib/utils';
 
 const solicitudSchema = z.object({
-  nombre_completo: z.string().min(3, 'Nombre completo requerido'),
-  cedula: z.string().min(6, 'Cédula requerida'),
+  nombre_completo: z.string().min(3, 'Nombre completo requerido').max(200),
+  cedula: z.string().refine((v) => v.replace(/\D/g, '').length === 11, {
+    message: 'La cédula debe tener exactamente 11 dígitos',
+  }),
   cargo: z.enum(['alcalde', 'regidor', 'diputado', 'senador']),
-  demarcacion: z.string().min(2, 'Municipio o provincia requerido'),
-  telefono: z.string().min(7, 'Teléfono / WhatsApp requerido'),
+  demarcacion: z.string().min(2, 'Municipio o provincia requerido').max(200),
+  telefono: z
+    .string()
+    .min(7, 'Teléfono / WhatsApp requerido')
+    .max(30)
+    .refine((v) => /^\+?\d{7,15}$/.test(v.replace(/[\s()-]/g, '')), {
+      message: 'Teléfono inválido',
+    }),
   email: z.string().email().optional().or(z.literal('')),
-  partido: z.string().optional().default('PRM'),
-  lat: z.number({ message: 'Debes activar tu ubicación GPS para completar el registro.' }),
-  lng: z.number({ message: 'Debes activar tu ubicación GPS para completar el registro.' }),
+  partido: z.string().max(100).optional().default('PRM'),
+  lat: z
+    .number({ message: 'Debes activar tu ubicación GPS para completar el registro.' })
+    .min(-90)
+    .max(90),
+  lng: z
+    .number({ message: 'Debes activar tu ubicación GPS para completar el registro.' })
+    .min(-180)
+    .max(180),
 });
 
 export async function POST(request: Request) {

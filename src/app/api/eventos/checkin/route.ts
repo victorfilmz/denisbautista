@@ -5,10 +5,21 @@ import { normalizeCedula } from '@/lib/utils';
 
 const checkinSchema = z.object({
   evento_id: z.string().uuid(),
-  cedula: z.string().min(6),
-  nombre_completo: z.string().min(2),
-  telefono: z.string().optional().default(''),
-  dirigente_referencia: z.string().optional().default(''),
+  cedula: z
+    .string()
+    .refine((v) => v.replace(/\D/g, '').length === 11, {
+      message: 'La cédula debe tener exactamente 11 dígitos',
+    }),
+  nombre_completo: z.string().min(2).max(200),
+  telefono: z
+    .string()
+    .max(30)
+    .optional()
+    .default('')
+    .refine((v) => v === '' || /^\+?\d{7,15}$/.test(v.replace(/[\s()-]/g, '')), {
+      message: 'Teléfono inválido',
+    }),
+  dirigente_referencia: z.string().max(100).optional().default(''),
 });
 
 export async function POST(request: Request) {

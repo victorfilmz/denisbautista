@@ -5,15 +5,32 @@ import { createClient } from '@/lib/supabase/server';
 import { sendWhatsAppMessage } from '@/lib/evolution/client';
 
 const registerVotanteSchema = z.object({
-  cedula: z.string().min(6, 'Cédula requerida'),
-  nombre_completo: z.string().min(2, 'Nombre completo requerido'),
-  whatsapp: z.string().optional().default(''),
+  cedula: z
+    .string()
+    .refine((v) => v.replace(/\D/g, '').length === 11, {
+      message: 'La cédula debe tener exactamente 11 dígitos',
+    }),
+  nombre_completo: z.string().min(2, 'Nombre completo requerido').max(200),
+  whatsapp: z
+    .string()
+    .max(30)
+    .optional()
+    .default('')
+    .refine((v) => v === '' || /^\+?\d{7,15}$/.test(v.replace(/[\s()-]/g, '')), {
+      message: 'WhatsApp inválido',
+    }),
   codigo_colegio: z.string().optional().default(''),
   nombre_recinto: z.string().optional().default(''),
   necesita_transporte: z.boolean().default(false),
   direccion_recogida: z.string().optional().default(''),
-  lat: z.number({ message: 'Debes activar el GPS / Ubicación en tu celular para registrar votantes.' }),
-  lng: z.number({ message: 'Debes activar el GPS / Ubicación en tu celular para registrar votantes.' }),
+  lat: z
+    .number({ message: 'Debes activar el GPS / Ubicación en tu celular para registrar votantes.' })
+    .min(-90)
+    .max(90),
+  lng: z
+    .number({ message: 'Debes activar el GPS / Ubicación en tu celular para registrar votantes.' })
+    .min(-180)
+    .max(180),
 });
 
 export async function POST(request: Request) {
@@ -49,8 +66,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
-    // Fidelización automática: si es votante nuevo y tiene WhatsApp, enviar bienvenida con enlace a /candidatos
-    if (data && !data.es_duplicado && parsed.data.whatsapp?.trim()) {
+    // Fidelización automática: solo si el votante es nuevo y tiene WhatsApp,
+        // enviar bienvenida con enlace a /candidatos. Si ya existía en la campaña
+        // (aunque sea nuevo para este dirigente), no reenviar el mensaje.
+        if (data && data.es_nuevo && parsed.data.whatsapp?.trim()) {
       const origin = new URL(request.url).origin;
       const primerNombre = parsed.data.nombre_completo.trim().split(' ')[0] || 'amigo(a)';
       const welcomeText = `¡Hola ${primerNombre}! Gracias por sumarte a nuestro proyecto. Conoce a nuestros candidatos, teléfonos y propuestas aquí: ${origin}/candidatos`;

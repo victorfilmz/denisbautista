@@ -30,9 +30,9 @@ ALTER TABLE solicitudes_candidatos ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "solicitudes_insert_public"
   ON solicitudes_candidatos FOR INSERT WITH CHECK (true);
 
--- Solo el superadmin gestiona las solicitudes
-CREATE POLICY "solicitudes_all_superadmin"
-  ON solicitudes_candidatos FOR ALL USING (get_my_role() = 'superadmin');
+-- Solo el superadmin gestiona las solicitudes.
+-- La política va en 007_superadmin_policy.sql: PostgreSQL no permite usar el
+-- nuevo valor del enum 'superadmin' en la misma transacción donde se agrega.
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;

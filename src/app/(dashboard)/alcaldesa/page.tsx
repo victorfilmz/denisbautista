@@ -165,27 +165,9 @@ export default async function AlcaldesaPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {estructuraRegidores.map((reg) => {
                 const pct = Math.min(100, Math.round((reg.votosRama / Math.max(1, reg.meta)) * 100));
-                const profileNameMap = new Map((perfiles ?? []).map((p) => [p.id, p.full_name]));
-  profileNameMap.set(profile.id, profile.full_name);
-  const votanteNameMap = new Map(listaVotantes.map((v) => [v.id, v.nombre_completo]));
-
-  const gpsLogs = listaRegistros
-    .filter((r) => typeof r.lat === 'number' && typeof r.lng === 'number')
-    .slice(0, 15)
-    .map((r) => ({
-      dirigente: profileNameMap.get(r.dirigente_id) ?? 'Dirigente',
-      votante: votanteNameMap.get(r.votante_id) ?? 'Simpatizante',
-      lat: r.lat as number,
-      lng: r.lng as number,
-      fecha: r.created_at,
-    }));
-
-  const mapCenterLat = gpsLogs[0]?.lat ?? 18.4508;
-  const mapCenterLng = gpsLogs[0]?.lng ?? -69.6736;
-
-  return (
-                  <div
-                    key={reg.id}
+                return (
+                                  <div
+                                    key={reg.id}
                     className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3"
                   >
                     <div className="flex items-center justify-between gap-2">

@@ -8,11 +8,12 @@ export default async function DirigentePage() {
   const supabase = await createClient();
 
   const { data: registros } = await supabase
-    .from('registros_dirigentes')
-    .select(
-      'es_duplicado, votante:votantes(id, nombre_completo, cedula, codigo_colegio_raw, nombre_recinto_raw, necesita_transporte, ya_voto)'
-    )
-    .order('created_at', { ascending: false });
+      .from('registros_dirigentes')
+      .select(
+        'es_duplicado, votante:votantes(id, nombre_completo, cedula, codigo_colegio_raw, nombre_recinto_raw, necesita_transporte, ya_voto)'
+      )
+      .eq('dirigente_id', profile.id)
+      .order('created_at', { ascending: false });
 
   const votantes = (registros ?? [])
     .map((r) => {
